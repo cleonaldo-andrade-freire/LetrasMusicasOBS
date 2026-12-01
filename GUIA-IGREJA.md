@@ -131,9 +131,23 @@ Faça isso em **qualquer computador** que tenha a pasta e acesso ao Holyrics.
 
 > Não precisa ajustar tudo antes de começar a usar. Uma música fora do padrão **continua funcionando**: o rodapé diminui a fonte para caber. Só fica menos bonito.
 
-### 1.3 Ajuste em lote (em preparação)
+### 1.3 Ajuste em lote (várias músicas de uma vez)
 
-Assim que chegarem amostras de arquivos **`.muf`**, exportados pelo Holyrics, haverá um conversor que ajusta muitas músicas de uma vez e gera um relatório do que mudou em cada uma. Esta parte do guia será atualizada.
+O conversor aplica as mesmas regras do botão **Formatar no padrão** a todas as músicas de um arquivo **`.mufl`** exportado pelo Holyrics. Os slides que já estão no padrão ficam exatamente como estavam.
+
+Precisa do **Node.js** instalado no computador (versão LTS, em https://nodejs.org).
+
+1. [ ] **Faça um backup** do Holyrics antes de começar.
+2. [ ] No Holyrics, exporte as músicas que quer ajustar para um arquivo `.mufl`.
+3. [ ] Coloque o arquivo na pasta `musicas-originais`, ou arraste-o sobre o `Converter-Musicas.bat`.
+4. [ ] Dê dois cliques em **`Converter-Musicas.bat`**. Sem arquivo arrastado, ele usa o `.mufl` mais recente da pasta `musicas-originais`.
+5. [ ] Na pasta `musicas-convertidas` vão aparecer dois arquivos:
+   - `..._padrao.mufl`: as músicas ajustadas, para importar no Holyrics.
+   - `..._relatorio.md`: a lista das músicas, com o **antes e o depois** de cada slide alterado.
+6. [ ] Leia o relatório. Se algum corte ficou estranho, ajuste aquela música depois pelo Estúdio (1.1).
+7. [ ] Importe o `..._padrao.mufl` no Holyrics e confira se as músicas foram **substituídas**, e não duplicadas.
+
+> **Contadores de repetição:** uma linha que só tem um número, como `1`, `2` ou `- 3 -`, no fim do slide, **não conta** no limite de 4 linhas. Ela continua aparecendo na TV para o operador, mas **não vai para o rodapé** da live.
 
 ### 1.4 Ajustar o tema da TV no Holyrics
 
@@ -294,6 +308,20 @@ texto:
 
 ### 3.5 Fazer o servidor ligar sozinho com o Windows (recomendado)
 
+**Opção A — serviço do Windows (melhor: não depende de ninguém fazer login nem de janela aberta)**
+
+1. [ ] Feche a janela preta do `Iniciar-Rodape.bat`, se estiver aberta.
+2. [ ] Em `C:\LetrasMusicasOBS`, dê **dois cliques** em **`Instalar-Servico.bat`** e clique em **Sim** no aviso de Administrador.
+3. [ ] Aguarde. Se o PC ainda não tiver o NSSM, ele é baixado automaticamente (precisa de internet).
+
+**✔ Deve aparecer:** `Servico "RodapeLetras" instalado e rodando!`, com os endereços do Estúdio e do OBS.
+
+4. [ ] Abra `http://localhost:8787/rodape.html?debug=1` no navegador e confira o painel verde.
+
+> ℹ️ Com o serviço instalado **não existe mais janela preta**, e o `Iniciar-Rodape.bat` não deve ser aberto (daria "porta já em uso"). Sempre que mudar o `config.json`, rode o `Instalar-Servico.bat` de novo. Para desfazer, use `Remover-Servico.bat`. Os registros ficam na pasta `logs`.
+
+**Opção B — atalho na pasta Inicializar (só funciona depois que alguém faz login)**
+
 1. [ ] Tecle **Win+R**, digite `shell:startup` e tecle **Enter**. Abre uma pasta chamada **Inicializar**.
 2. [ ] Em outra janela, abra `C:\LetrasMusicasOBS`.
 3. [ ] Clique com o **botão direito** em `Iniciar-Rodape.bat`, escolha **Mostrar mais opções → Criar atalho** e arraste o atalho criado para a pasta **Inicializar**.
@@ -412,7 +440,7 @@ Com o Holyrics projetando na TV, o servidor aberto e o OBS aberto, confira cada 
 
 1. [ ] Ligar o **PC do Holyrics** e abrir o **Holyrics**.
 2. [ ] Conferir se a **tela pública** está na **TV**.
-3. [ ] Ligar o **PC do OBS** e conferir se a **janela preta "Rodapé de Letras — servidor local"** está aberta. Se não estiver, abrir `C:\LetrasMusicasOBS\Iniciar-Rodape.bat`.
+3. [ ] Ligar o **PC do OBS** e conferir se a **janela preta "Rodapé de Letras — servidor local"** está aberta. Se não estiver, abrir `C:\LetrasMusicasOBS\Iniciar-Rodape.bat`. (Se o **serviço do Windows** foi instalado no passo 3.5, não há janela preta: o servidor já está ligado.)
 4. [ ] Abrir o **OBS**.
 5. [ ] **Teste rápido:** projetar um slide de letra no Holyrics e conferir o rodapé no preview do OBS. Depois, deixar o Holyrics **em branco**.
 
@@ -423,7 +451,7 @@ Com o Holyrics projetando na TV, o servidor aberto e o OBS aberto, confira cada 
 
 ### Se o rodapé sumir ou travar no meio do louvor
 
-1. [ ] A **janela preta** está aberta? Se não estiver, abra o `Iniciar-Rodape.bat`.
+1. [ ] A **janela preta** está aberta? Se não estiver, abra o `Iniciar-Rodape.bat`. Com o **serviço** instalado, abra `services.msc`, clique com o botão direito em **Rodape de Letras** e escolha **Reiniciar**.
 2. [ ] No OBS, clique com o botão direito em **Rodapé de Letras → Propriedades** e depois em **Atualizar cache da página atual → OK**.
 3. [ ] **Último recurso:** clique no **olho 👁** do Rodapé de Letras para ocultá-lo e siga a live sem ele. Depois do culto, investigue com `http://localhost:8787/rodape.html?debug=1`.
 
@@ -433,7 +461,7 @@ Com o Holyrics projetando na TV, o servidor aberto e o OBS aberto, confira cada 
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| A janela preta mostra **"A porta 8787 já está em uso"** | O servidor já está aberto em outra janela | Feche esta. A outra já está funcionando |
+| A janela preta mostra **"A porta 8787 já está em uso"** | O servidor já está aberto em outra janela, ou o serviço do Windows está instalado | Feche esta. O servidor que já estava ligado está funcionando |
 | A janela preta **abre e fecha** na hora | Erro de digitação no `config.json` | Compare com o exemplo do passo 3.2: aspas, vírgulas e chaves |
 | O rodapé não aparece, e o `?debug=1` mostra **`invalid token`** | Token errado | Passo 2.3. Depois, feche e abra a janela preta |
 | O rodapé não aparece, e o `?debug=1` mostra **`unauthorized action`** | Falta a permissão | Marque **GetCurrentPresentation** e salve |
@@ -458,7 +486,10 @@ Com o Holyrics projetando na TV, o servidor aberto e o OBS aberto, confira cada 
 | Arquivo | Para quê |
 |---|---|
 | `Iniciar-Rodape.bat` | Liga o servidor (deixe aberto durante o culto) |
+| `Instalar-Servico.bat` | Instala o servidor como serviço do Windows, que liga sozinho com o PC (veja 3.5) |
+| `Remover-Servico.bat` | Remove o serviço do Windows |
 | `Simular-Holyrics.bat` | Servidor de **treino**: finge ser o Holyrics, para treinar operadores sem o Holyrics |
+| `Converter-Musicas.bat` | Ajusta em lote as músicas de um `.mufl` exportado do Holyrics (veja 1.3) |
 | `config.json` | Endereço, porta e token do Holyrics. **Contém o token: não compartilhe** (fica fora do GitHub) |
 | `config.exemplo.json` | Modelo do `config.json`, sem token. Copie e renomeie para `config.json` |
 | `LEIA-ME.md` | Detalhes técnicos e todas as opções da URL do rodapé |

@@ -12,7 +12,11 @@ Holyrics (API Server) ──► servidor.ps1 (localhost:8787) ──► OBS: Fon
 | Arquivo | Para que serve |
 |---|---|
 | `Iniciar-Rodape.bat` | Liga o servidor local. **Deixe aberto durante o culto.** |
+| `Instalar-Servico.bat` | Instala o servidor como serviço do Windows, que liga sozinho com o PC (sem janela preta). |
+| `Remover-Servico.bat` | Para e remove o serviço do Windows. |
 | `Simular-Holyrics.bat` | Liga o servidor fingindo ser o Holyrics, para testar sem o Holyrics aberto. |
+| `Converter-Musicas.bat` | Padroniza em lote as músicas de um `.mufl` exportado do Holyrics. Precisa do Node.js. |
+| `ferramentas/` | O conversor (`converter-mufl.js`) e o leitor do formato `.mufl` (`javaser.js`). |
 | `config.json` | Endereço, porta e token do Holyrics. Não vem no repositório: crie a partir do `config.exemplo.json`. |
 | `config.exemplo.json` | Modelo do `config.json`, sem token. |
 | `rodape.html` | O rodapé (overlay) usado no OBS. |
@@ -49,6 +53,16 @@ Para conferir se a conexão está funcionando, abra no navegador:
 Um painel verde mostra o que o Holyrics está enviando, ou o erro, se houver.
 
 > Se o Windows perguntar sobre o firewall, pode permitir em **rede privada**.
+
+### Serviço do Windows (ligar sozinho com o PC)
+
+Para o servidor rodar em segundo plano sempre que o Windows ligar, sem precisar abrir o `Iniciar-Rodape.bat`:
+
+- **Instalar / atualizar:** dê dois cliques em `Instalar-Servico.bat` e aceite o aviso de Administrador. Ele instala o [NSSM](https://nssm.io/) via `winget` caso ainda não exista, registra o serviço `RodapeLetras` (roda o `servidor.ps1` na porta do `config.json`) e salva os logs em `logs/`.
+- **Mudou o `config.json`?** Rode o `Instalar-Servico.bat` de novo ou reinicie o serviço **Rodape de Letras** em `services.msc`.
+- **Desinstalar:** dê dois cliques em `Remover-Servico.bat`.
+
+> Com o serviço instalado, **não abra** o `Iniciar-Rodape.bat`: a porta já estará em uso. Para testar com o `Simular-Holyrics.bat`, remova o serviço antes.
 
 ## 3. Configurar o OBS
 
@@ -92,6 +106,16 @@ Padrão recomendado para a TV de 49": **no máximo 4 linhas por slide e no máxi
 4. Clique em **Copiar para o Holyrics** e cole na letra da música dentro do Holyrics.
 
 Um slide de 4 linhas na TV vira **2 linhas** no rodapé: as linhas 1+2 e as linhas 3+4.
+
+Uma linha que só tem um contador de repetição (`1`, `2x`, `- 3 -`) não conta no limite de linhas e não aparece no rodapé.
+
+### Em lote
+
+```
+node ferramentas/converter-mufl.js musicas-originais/ARQUIVO.mufl musicas-convertidas
+```
+
+Ou dê dois cliques em `Converter-Musicas.bat`. Ele lê o `.mufl` exportado do Holyrics, que é uma serialização Java, e altera só a letra (`lyrics`), a formatação por slide (`formatting`, 4 linhas por slide) e a data de modificação de cada música alterada. O resto do arquivo é regravado byte a byte. Ao lado do novo `.mufl` sai um relatório com o antes e o depois de cada slide. Erros de digitação conhecidos ficam na lista `CORRECOES` do conversor.
 
 ## 5. Estúdio de simulação
 

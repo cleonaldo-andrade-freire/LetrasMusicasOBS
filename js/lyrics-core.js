@@ -29,11 +29,20 @@
   };
 
   /**
+   * Linha que só conta as repetições ("1", "- 2 -", "3x", "(2x)"...).
+   * Fica no slide da TV para o operador, mas não conta no limite de linhas e não vai para o rodapé.
+   */
+  LC.ehContador = function (linha) {
+    return /^[-–(\[\s]*(\d{1,2}|\d{1,2}\s*x|x\s*\d{1,2})[-–)\]\s]*$/i.test(String(linha).trim());
+  };
+
+  /**
    * Agrupa as linhas de um slide em no máximo `max` linhas para o rodapé,
    * mantendo a ordem e equilibrando o tamanho (ex.: 4 linhas -> 1+2 / 3+4).
    */
   LC.paraRodape = function (linhas, max) {
     max = max || 2;
+    linhas = linhas.filter(function (l) { return !LC.ehContador(l); });
     if (linhas.length <= max) return linhas.slice();
     if (max === 1) return [linhas.join(' ')];
     // Particiona em `max` grupos contíguos minimizando o maior comprimento.
@@ -122,8 +131,13 @@
     var o = Object.assign({}, LC.PADRAO, opcoes || {});
     var slides = [];
     LC.lerLetra(texto).forEach(function (bloco) {
+      // Contadores no fim do slide ("1", "2x"...) não ocupam linha: voltam no fim do último slide.
+      var contadores = [];
+      while (bloco.length > 1 && LC.ehContador(bloco[bloco.length - 1])) contadores.unshift(bloco.pop());
       var unidades = bloco.map(function (l) { return LC.quebrarLinha(l, o.maxCaracteresLinha); });
-      slides = slides.concat(LC.dividirBloco(unidades, o.maxLinhasSlide));
+      var novos = LC.dividirBloco(unidades, o.maxLinhasSlide);
+      if (contadores.length) novos[novos.length - 1] = novos[novos.length - 1].concat(contadores);
+      slides = slides.concat(novos);
     });
     return slides;
   };
@@ -137,10 +151,41 @@
   LC.avisos = function (linhas, opcoes) {
     var o = Object.assign({}, LC.PADRAO, opcoes || {});
     var av = [];
+    linhas = linhas.filter(function (l) { return !LC.ehContador(l); });
     if (linhas.length > o.maxLinhasSlide) av.push(linhas.length + ' linhas (máx. ' + o.maxLinhasSlide + ')');
     var longas = linhas.filter(function (l) { return l.length > o.maxCaracteresLinha; }).length;
     if (longas) av.push(longas + ' linha(s) com mais de ' + o.maxCaracteresLinha + ' caracteres');
     return av;
+  };
+
+  /**
+   * Palavras que continuam com inicial maiúscula ao passar a letra para minúsculas.
+   * Escreva em minúsculas, com acento. Expressões de mais de uma palavra também valem.
+   */
+  LC.NOMES_PROPRIOS = [
+    'deus', 'jesus', 'cristo', 'senhor', 'espírito santo', 'messias', 'emanuel', 'jeová', 'javé',
+    'yeshua', 'israel', 'sião', 'jerusalém', 'calvário', 'belém', 'nazaré', 'jordão', 'abraão', 'davi', 'moisés'
+  ];
+
+  var maiuscula = function (s) { return s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1); };
+
+  /**
+   * Converte uma linha que veio TODA EM MAIÚSCULAS para minúsculas, como numa frase:
+   * inicial maiúscula no começo da linha, depois de . ! ? e nos nomes de LC.NOMES_PROPRIOS.
+   * Ex.: "SANTO É O SENHOR DEUS" -> "Santo é o Senhor Deus".
+   */
+  LC.minusculas = function (linha) {
+    var s = String(linha).toLocaleLowerCase('pt-BR');
+    LC.NOMES_PROPRIOS.forEach(function (nome) {
+      var re = new RegExp('(^|[^\\p{L}])(' + nome.replace(/\s+/g, '\\s+') + ')(?![\\p{L}])', 'gu');
+      s = s.replace(re, function (_, antes, palavra) {
+        return antes + palavra.split(/(\s+)/).map(maiuscula).join('');
+      });
+    });
+    // Primeira letra da linha e a primeira depois de fim de frase.
+    return s.replace(/(^|[.!?]\s+)([^\p{L}]*)(\p{L})/gu, function (_, a, b, c) {
+      return a + b + c.toLocaleUpperCase('pt-BR');
+    });
   };
 
   global.LyricsCore = LC;
