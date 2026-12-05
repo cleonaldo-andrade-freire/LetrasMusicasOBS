@@ -141,6 +141,7 @@ Precisa do **Node.js** instalado no computador (versão LTS, em https://nodejs.o
 2. [ ] No Holyrics, exporte as músicas que quer ajustar para um arquivo `.mufl`.
 3. [ ] Coloque o arquivo na pasta `musicas-originais`, ou arraste-o sobre o `Converter-Musicas.bat`.
 4. [ ] Dê dois cliques em **`Converter-Musicas.bat`**. Sem arquivo arrastado, ele usa o `.mufl` mais recente da pasta `musicas-originais`.
+   - Ele pergunta se as letras que estão **TODAS EM MAIÚSCULAS** devem passar para minúsculas (tecle **S** ou **N**). Com **S**, "SANTO É O SENHOR DEUS" vira "Santo é o Senhor Deus", o que fica melhor no rodapé do YouTube. A primeira letra de cada linha e nomes como Deus, Jesus e Senhor continuam com maiúscula. Se quiser a TV ainda em maiúsculas, ligue a opção **Texto em MAIÚSCULAS** da tela da TV.
 5. [ ] Na pasta `musicas-convertidas` vão aparecer dois arquivos:
    - `..._padrao.mufl`: as músicas ajustadas, para importar no Holyrics.
    - `..._relatorio.md`: a lista das músicas, com o **antes e o depois** de cada slide alterado.

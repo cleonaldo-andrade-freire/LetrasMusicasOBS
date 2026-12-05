@@ -117,6 +117,8 @@ node ferramentas/converter-mufl.js musicas-originais/ARQUIVO.mufl musicas-conver
 
 Ou dê dois cliques em `Converter-Musicas.bat`. Ele lê o `.mufl` exportado do Holyrics, que é uma serialização Java, e altera só a letra (`lyrics`), a formatação por slide (`formatting`, 4 linhas por slide) e a data de modificação de cada música alterada. O resto do arquivo é regravado byte a byte. Ao lado do novo `.mufl` sai um relatório com o antes e o depois de cada slide. Erros de digitação conhecidos ficam na lista `CORRECOES` do conversor.
 
+Com `--minusculas` no fim do comando (o `.bat` pergunta), as linhas que estão inteiramente em maiúsculas passam para minúsculas por `LyricsCore.minusculas`. A primeira letra da linha, a primeira depois de `.`, `!` ou `?` e os nomes da lista `NOMES_PROPRIOS` em `js/lyrics-core.js` continuam com maiúscula. Linhas que já têm minúsculas não são mexidas.
+
 ## 5. Estúdio de simulação
 
 `http://localhost:8787/studio.html`

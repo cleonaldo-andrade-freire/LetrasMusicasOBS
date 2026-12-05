@@ -24,6 +24,10 @@ if "%ARQ%"=="" (
 
 echo Convertendo: %ARQ%
 echo.
-node ferramentas\converter-mufl.js "%ARQ%" musicas-convertidas
+set "OPC="
+choice /c SN /n /m "Passar as letras que estao em MAIUSCULAS para minusculas (bom para o YouTube)? [S/N] "
+if not errorlevel 2 set "OPC=--minusculas"
+echo.
+node ferramentas\converter-mufl.js "%ARQ%" musicas-convertidas %OPC%
 echo.
 pause
