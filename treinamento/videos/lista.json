@@ -1,0 +1,22 @@
+{
+  "trilhas": [
+    {"id":"inicio","nome":"Primeiros passos","texto":"Para quem vai instalar na igreja. Assista na ordem."},
+    {"id":"letras","nome":"Preparar as letras","texto":"Para deixar as músicas no tamanho certo, antes do culto."},
+    {"id":"visual","nome":"Visual","texto":"Como o rodapé aparece na live, e a letra na TV."},
+    {"id":"aovivo","nome":"Ao vivo","texto":"Para o dia do culto, sem susto."}
+  ],
+  "videos": [
+    {"cod":"P01","trilha":"inicio","titulo":"Como funciona","dur":"0:52","resumo":"Uma letra só, na TV do salão e na live.","manual":"como"},
+    {"cod":"P02","trilha":"inicio","titulo":"Liberar o Holyrics","dur":"0:55","resumo":"O API Server, o token e a única permissão que precisa.","manual":"holyrics"},
+    {"cod":"P03","trilha":"inicio","titulo":"Ligar o servidor","dur":"1:14","resumo":"Preencher o config.json, ligar e testar.","manual":"servidor"},
+    {"cod":"P04","trilha":"inicio","titulo":"Colocar no OBS","dur":"1:06","resumo":"O rodapé na cena do louvor, por cima da câmera.","manual":"obs"},
+    {"cod":"L01","trilha":"letras","titulo":"Conhecer o Estúdio","dur":"1:02","resumo":"A tela para ver a TV e a live antes do culto.","manual":"estudio"},
+    {"cod":"L02","trilha":"letras","titulo":"Formatar uma música","dur":"1:16","resumo":"Slides de até 4 linhas, com até 32 caracteres por linha.","manual":"formatar"},
+    {"cod":"L03","trilha":"letras","titulo":"Várias músicas de uma vez","dur":"0:58","resumo":"O conversor ajusta o acervo inteiro do Holyrics.","manual":"lote"},
+    {"cod":"R01","trilha":"visual","titulo":"Escolher o visual","dur":"1:13","resumo":"Estilo, tamanho, cor e altura do rodapé.","manual":"visual"},
+    {"cod":"R02","trilha":"visual","titulo":"Maiúsculas e minúsculas","dur":"0:55","resumo":"TV em maiúsculas, live em minúsculas.","manual":"minusculas"},
+    {"cod":"R03","trilha":"visual","titulo":"Conferir a TV do salão","dur":"1:00","resumo":"Dá para ler da última fileira?","manual":"tv"},
+    {"cod":"V01","trilha":"aovivo","titulo":"No dia do culto","dur":"1:00","resumo":"O que conferir ao chegar, e o que fazer no louvor.","manual":"culto"},
+    {"cod":"V02","trilha":"aovivo","titulo":"Quando algo não funciona","dur":"1:12","resumo":"Um endereço que diz onde está o problema.","manual":"problemas"}
+  ]
+}

@@ -53,6 +53,8 @@
   }
   button:hover { border-color: #3d4a60; }
   button.prim { background: var(--destaque); color: #111; border-color: var(--destaque); font-weight: 600; }
+  .ajuda { color: var(--texto); background: var(--painel2); border: 1px solid var(--borda); border-radius: 8px; padding: 7px 12px; font-weight: 600; text-decoration: none; }
+  .ajuda:hover { border-color: #3d4a60; }
   .botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
   .slides { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
@@ -107,6 +109,7 @@
   <div class="status" id="status"><i></i><span>Modo simulação</span></div>
   <div class="espaco"></div>
   <span class="dica" style="margin:0"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>B</kbd> tela em branco</span>
+  <a class="ajuda" id="btnAjuda" href="ajuda/index.html" target="_blank" title="Vídeos curtos e manual">? Ajuda</a>
 </header>
 
 <main>
@@ -170,17 +173,18 @@
             <select id="fonteR"><option>Montserrat</option><option>Inter</option><option>Poppins</option><option>Segoe UI</option></select></div>
         </div>
         <label for="tamanho">Tamanho do texto: <b id="vTamanho"></b></label>
-        <input type="range" id="tamanho" min="38" max="72" value="54">
+        <input type="range" id="tamanho" min="24" max="72" value="54">
         <label for="opacidade">Opacidade do fundo: <b id="vOpacidade"></b></label>
         <input type="range" id="opacidade" min="0" max="100" value="72">
         <label for="margem">Distância da base: <b id="vMargem"></b></label>
-        <input type="range" id="margem" min="20" max="160" value="64">
+        <input type="range" id="margem" min="0" max="160" value="64">
         <div class="linha-ctl">
           <div><label for="linhasR">Linhas no rodapé</label><select id="linhasR"><option value="1">1 linha</option><option value="2" selected>2 linhas</option></select></div>
           <div><label>Cores (destaque / texto)</label><div style="display:flex;gap:8px"><input type="color" id="destaque" value="#f2b705"><input type="color" id="cor" value="#ffffff"></div></div>
         </div>
         <label class="check"><input type="checkbox" id="mostrarTitulo"> Mostrar nome da música</label>
         <label class="check"><input type="checkbox" id="maiusculas"> Texto em MAIÚSCULAS</label>
+        <label class="check"><input type="checkbox" id="minusculas"> Letra em minúsculas (mesmo se na TV estiver em MAIÚSCULAS)</label>
         <label for="urlObs" style="margin-top:14px">URL para colar na Fonte de Navegador do OBS</label>
         <div class="url"><input type="text" id="urlObs" readonly><button id="copiarUrl">Copiar</button></div>
         <p class="dica">Ela usa o servidor local (<code>Iniciar-Rodape.bat</code>). O token fica no <code>config.json</code> e não aparece na URL.</p>
@@ -251,7 +255,8 @@
       estilo: $('estilo').value, fonte: $('fonteR').value, tamanho: +$('tamanho').value,
       opacidade: +$('opacidade').value / 100, margem: +$('margem').value, linhas: +$('linhasR').value,
       destaque: $('destaque').value.slice(1), cor: $('cor').value.slice(1),
-      titulo: $('mostrarTitulo').checked, maiusculas: $('maiusculas').checked
+      titulo: $('mostrarTitulo').checked, maiusculas: $('maiusculas').checked,
+      minusculas: $('minusculas').checked
     };
   }
   var fundoTv = '';
@@ -383,6 +388,7 @@
     });
     if (c.titulo) p.set('titulo', '1');
     if (c.maiusculas) p.set('maiusculas', '1');
+    if (c.minusculas) p.set('minusculas', '1');
     return base + '/rodape.html?' + p.toString();
   }
   function aoMudarEstilo() {
@@ -393,7 +399,7 @@
     $('urlObs').value = urlObs();
     enviarTudo();
   }
-  ['estilo', 'fonteR', 'tamanho', 'opacidade', 'margem', 'linhasR', 'destaque', 'cor', 'mostrarTitulo', 'maiusculas',
+  ['estilo', 'fonteR', 'tamanho', 'opacidade', 'margem', 'linhasR', 'destaque', 'cor', 'mostrarTitulo', 'maiusculas', 'minusculas',
    'fonteTv', 'maxTv', 'guiaTv', 'maiusTv', 'distancia'].forEach(function (id) {
     $(id).addEventListener('input', aoMudarEstilo);
     $(id).addEventListener('change', aoMudarEstilo);

@@ -1,0 +1,20 @@
+import { DIAG, diagnostico, janela, marcar, MUSICA, nota, PASTA } from '../comum.mjs';
+const dizer = async (c, erro, texto) => { c.app.estado.erro = erro; await diagnostico(c.p).filter({ hasText: texto }).waitFor(); };
+const SEM = '<div class="jan" style="left:0;top:0;width:1500px;height:600px"><header><span id="end" style="background:#0e1116;border-radius:20px;padding:4px 22px;flex:1">http://localhost:8787/rodape.html?debug=1</span></header><div class="c" style="padding:70px"><div id="sem" style="font-size:38px;font-weight:600">Não é possível acessar esse site</div><p style="color:#bac2d0">A conexão com localhost foi recusada.</p></div></div>';
+export default {
+  codigo: 'V02', titulo: 'Quando algo não funciona', linhaAbertura: 'Um endereço que diz onde está o problema.', manual: 'Quando algo não funciona',
+  abertura: 'Neste vídeo, você vai descobrir por que a letra aparece na TV, mas não aparece na live.',
+  fechamento: 'Pronto! Na dúvida, siga esta ordem: servidor, endereço de teste, e fonte no OBS.',
+  resultado: 'Confira nesta ordem: servidor, endereço de teste e fonte no OBS.',
+  palco: 'cheio', esquema: DIAG, item: MUSICA, slide: 3,
+  cenas: [
+    { fala: 'No computador do OBS, abra este endereço de teste no navegador. Ele termina em debug igual a 1.', acao: async ({ g, e }) => { await g.destacar(e.locator('#end'), 3000, true); } },
+    { fala: 'A página nem abre? O servidor está desligado. Abra o Iniciar-Rodape.bat, na pasta do sistema.', acao: async ({ g, e }) => { await g.esquema(SEM); await g.destacar(e.locator('#sem'), 1800); await g.esquema(PASTA); await g.tocar(e.locator('#ini')); await marcar(e.locator('#ini')); } },
+    { fala: 'Apareceu invalid token? O token do config.json está errado. Copie de novo do Holyrics, e ligue o servidor outra vez.', acao: async (c) => { c.app.estado.erro = 'invalid token'; await c.g.esquema(DIAG); await dizer(c, 'invalid token', 'invalid token'); await c.g.destacar(diagnostico(c.p), 3000); } },
+    { fala: 'Apareceu unauthorized action? Falta marcar a permissão GetCurrentPresentation, no Holyrics.', acao: async (c) => { await dizer(c, 'unauthorized action', 'unauthorized action'); await c.g.destacar(diagnostico(c.p), 3000); } },
+    { fala: 'Holyrics indisponível quer dizer que ele está fechado, ou que o endereço ou a porta mudaram.', acao: async (c) => { await dizer(c, 'fora', 'indisponivel'); await c.g.destacar(diagnostico(c.p), 3000); } },
+    { fala: 'Se aqui aparece a letra, o servidor está bom, e o problema está no OBS.', acao: async (c) => { await dizer(c, '', 'Manhã de esperança'); await c.g.destacar(diagnostico(c.p), 2600); } },
+    { fala: 'No OBS, veja se a fonte está visível e acima da câmera. Depois, abra as propriedades dela, e atualize a página.', acao: async ({ g, e }) => { await g.palco('duplo', janela('Fontes', '<div class="lin on" id="f0"><span style="flex:1">Rodapé de Letras</span><span>👁</span></div><div class="lin"><span style="flex:1">Câmera</span><span>👁</span></div>', 'left:0;top:0;width:700px') + nota('OBS')); await g.destacar(e.locator('#f0'), 2200, true); await g.esquema(janela('Propriedades de Rodapé de Letras', '<div class="cam"><label>Largura</label><div class="v">1920</div><label>Altura</label><div class="v">1080</div></div><div style="margin-top:30px"><span class="bot" id="atu">Atualizar cache da página atual</span></div>', 'left:0;top:0;width:760px') + nota('OBS')); await g.espera(500); await g.tocar(e.locator('#atu')); } },
+    { fala: 'E se não der tempo, esconda o rodapé e siga a live. A TV do salão não depende dele.', acao: async ({ g, e, p }) => { const f = (v) => janela('Fontes', `<div class="lin on"><span style="flex:1;opacity:${v ? 1 : 0.5}">Rodapé de Letras</span><span id="olho">${v ? '👁' : '—'}</span></div><div class="lin"><span style="flex:1">Câmera</span><span>👁</span></div>`, 'left:0;top:0;width:700px') + nota('OBS'); await g.esquema(f(true)); await g.espera(900); await g.tocar(e.locator('#olho')); await g.esquema(f(false)); await p.evaluate(() => { document.getElementById('rod').style.opacity = 0; }); await g.espera(900); } },
+  ],
+};

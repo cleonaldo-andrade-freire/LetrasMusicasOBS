@@ -22,7 +22,7 @@ $tipos = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'application/javascript; charset=utf-8'
   '.css' = 'text/css; charset=utf-8'; '.json' = 'application/json; charset=utf-8'
   '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.svg' = 'image/svg+xml'
-  '.webp' = 'image/webp'; '.woff2' = 'font/woff2'; '.ico' = 'image/x-icon'
+  '.webp' = 'image/webp'; '.woff2' = 'font/woff2'; '.ico' = 'image/x-icon'; '.mp4' = 'video/mp4'
 }
 
 # ---------- Simulador do Holyrics (modo -Simular) ----------
@@ -59,6 +59,29 @@ function Enviar($ctx, [int]$codigo, [string]$tipo, [byte[]]$bytes) {
   $r.OutputStream.Write($bytes, 0, $bytes.Length)
   $r.OutputStream.Close()
 }
+# Vídeos da ajuda: aceita pedidos por trecho (para avançar e voltar) e envia sem esperar o navegador.
+# O laço atende um pedido por vez: se esperasse o vídeo descer, o rodapé pararia no meio do louvor.
+function Enviar-Video($ctx, [string]$arquivo, [string]$tipo) {
+  $r = $ctx.Response
+  $fs = [System.IO.File]::OpenRead($arquivo)
+  try {
+    $total = $fs.Length; $ini = [long]0; $fim = $total - 1; $codigo = 200
+    if ($ctx.Request.Headers['Range'] -match '^bytes=(\d*)-(\d*)$' -and ($Matches[1] -or $Matches[2])) {
+      $codigo = 206
+      if (-not $Matches[1]) { $ini = [math]::Max([long]0, $total - [long]$Matches[2]) }
+      else { $ini = [long]$Matches[1]; if ($Matches[2]) { $fim = [math]::Min($fim, [long]$Matches[2]) } }
+      if ($ini -gt $fim) { $r.Headers.Add('Content-Range', "bytes */$total"); $r.StatusCode = 416; $r.Close(); return }
+      $r.Headers.Add('Content-Range', "bytes $ini-$fim/$total")
+    }
+    $bytes = New-Object byte[] ($fim - $ini + 1)
+    [void]$fs.Seek($ini, 'Begin'); [void]$fs.Read($bytes, 0, $bytes.Length)
+  } finally { $fs.Close() }
+  $r.StatusCode = $codigo
+  $r.ContentType = $tipo
+  $r.Headers.Add('Accept-Ranges', 'bytes')
+  $r.Headers.Add('Cache-Control', 'no-cache')
+  $r.Close($bytes, $false)
+}
 function Enviar-Texto($ctx, [int]$codigo, [string]$tipo, [string]$texto) { Enviar $ctx $codigo $tipo ($utf8.GetBytes($texto)) }
 
 function Repassar-Api($ctx) {
@@ -82,6 +105,15 @@ function Repassar-Api($ctx) {
     $resp.Close()
     Enviar-Texto $ctx 200 'application/json; charset=utf-8' $txt
   } catch {
+    # Token errado ou sem permissão: o Holyrics responde 401 e explica o motivo no corpo. Repassa como veio.
+    $erro = $_.Exception; while ($erro -and -not ($erro -is [System.Net.WebException])) { $erro = $erro.InnerException }
+    if ($erro -and $erro.Response) {
+      $codigo = [int]$erro.Response.StatusCode
+      $txt = (New-Object System.IO.StreamReader($erro.Response.GetResponseStream(), $utf8)).ReadToEnd()
+      $erro.Response.Close()
+      Enviar-Texto $ctx $codigo 'application/json; charset=utf-8' $txt
+      return
+    }
     $msg = $_.Exception.Message -replace '"', "'"
     Enviar-Texto $ctx 502 'application/json; charset=utf-8' ('{"status":"error","error":"Holyrics indisponivel em ' + $holyrics + ': ' + $msg + '"}')
   }
@@ -90,6 +122,8 @@ function Repassar-Api($ctx) {
 function Servir-Arquivo($ctx) {
   $caminho = [uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
   if (-not $caminho) { $caminho = 'studio.html' }
+  if ($caminho -eq 'ajuda') { $ctx.Response.Redirect('/ajuda/'); $ctx.Response.Close(); return }
+  if ($caminho -eq 'ajuda/') { $caminho = 'ajuda/index.html' }
   if ($caminho -eq 'config.json') { Enviar-Texto $ctx 403 'text/plain' 'Proibido'; return }  # não expõe o token
   $completo = [System.IO.Path]::GetFullPath((Join-Path $raiz $caminho))
   if (-not $completo.StartsWith($raiz, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $completo -PathType Leaf)) {
@@ -97,6 +131,7 @@ function Servir-Arquivo($ctx) {
   }
   $ext = [System.IO.Path]::GetExtension($completo).ToLower()
   $tipo = if ($tipos.ContainsKey($ext)) { $tipos[$ext] } else { 'application/octet-stream' }
+  if ($ext -eq '.mp4') { Enviar-Video $ctx $completo $tipo; return }
   Enviar $ctx 200 $tipo ([System.IO.File]::ReadAllBytes($completo))
 }
 
@@ -120,6 +155,7 @@ Write-Host ''
 Write-Host '  Rodapé de Letras — servidor local' -ForegroundColor Yellow
 Write-Host "  Estúdio:  http://localhost:$porta/studio.html"
 Write-Host "  OBS:      http://localhost:$porta/rodape.html"
+Write-Host "  Ajuda:    http://localhost:$porta/ajuda/"
 Write-Host "  Teste:    http://localhost:$porta/rodape.html?debug=1"
 if ($Simular) { Write-Host '  MODO SIMULAÇÃO: respostas falsas do Holyrics' -ForegroundColor Cyan }
 else { Write-Host "  Holyrics: $holyrics" }

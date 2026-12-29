@@ -4,6 +4,8 @@
 
 Este guia repete na igreja exatamente o que testamos: o **Holyrics** projeta a letra completa nas TVs, e o **OBS** mostra a mesma letra como um **rodapé de 2 linhas** na transmissão. Depois de configurado, **ninguém precisa mexer no OBS durante o louvor**: o rodapé acompanha sozinho o slide que o operador do Holyrics passa.
 
+> **Prefere assistir?** Abra `ajuda/index.html`, nesta pasta: são 12 vídeos curtos, um para cada tarefa, e o manual do operador.
+
 ### Como as peças se conectam
 
 ```
@@ -482,6 +484,7 @@ Com o Holyrics projetando na TV, o servidor aberto e o OBS aberto, confira cada 
 |---|---|
 | `http://localhost:8787/studio.html` | Estúdio: formatar letras, simular a TV e a live, gerar a URL do OBS |
 | `http://localhost:8787/rodape.html` | O rodapé (usado no OBS) |
+| `http://localhost:8787/ajuda/` | Vídeos tutoriais e manual do operador |
 | `http://localhost:8787/rodape.html?debug=1` | Diagnóstico da conexão com o Holyrics |
 
 | Arquivo | Para quê |

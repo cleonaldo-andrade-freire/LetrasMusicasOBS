@@ -7,6 +7,10 @@ Holyrics (API Server) ──► servidor.ps1 (localhost:8787) ──► OBS: Fon
                                                          └──► Estúdio: studio.html (simulação TV + YouTube)
 ```
 
+## Vídeos e manual
+
+Botão **? Ajuda** do Estúdio, ou `http://localhost:8787/ajuda/`: 12 vídeos curtos e o manual do operador, sem precisar de internet. Para regravar, veja [treinamento/README.md](treinamento/README.md).
+
 ## Arquivos
 
 | Arquivo | Para que serve |
@@ -22,6 +26,8 @@ Holyrics (API Server) ──► servidor.ps1 (localhost:8787) ──► OBS: Fon
 | `rodape.html` | O rodapé (overlay) usado no OBS. |
 | `studio.html` | Estúdio: simula a TV 49" e a live em 1080p, formata letras e gera a URL do OBS. |
 | `tv.html` | Simulação da tela da TV (usada pelo estúdio). |
+| `ajuda/` | Vídeos tutoriais e manual do operador em HTML. |
+| `treinamento/` | Roteiros e gravação dos vídeos. Não é preciso copiar para a igreja. |
 
 ---
 
@@ -87,10 +93,11 @@ O rodapé **some sozinho** quando o Holyrics fica em branco, mostra o papel de p
 | `fonte` | `Montserrat`, `Inter`, `Poppins`, `Segoe UI` | `Montserrat` |
 | `destaque` / `cor` | cor em hexadecimal, sem `#` | `f2b705` / `ffffff` |
 | `opacidade` | `0` a `1` | `0.72` |
-| `margem` | distância da base em px | `64` |
+| `margem` | distância da base em px (`0` encosta na borda) | `64` |
 | `titulo=1` | mostra o nome da música | desligado |
 | `capa=1` | mostra no rodapé o slide de capa (nome/artista) que o Holyrics coloca no início da música | desligado |
 | `maiusculas=1` | texto em MAIÚSCULAS | desligado |
+| `minusculas=1` | linhas que vêm do Holyrics TODAS EM MAIÚSCULAS aparecem em minúsculas, como frase (inicial maiúscula e nomes como Deus, Jesus, Senhor). A TV não muda | desligado |
 | `tipos` | tipos do Holyrics que aparecem no rodapé | `song,text` |
 | `debug=1` | painel de diagnóstico | desligado |
 

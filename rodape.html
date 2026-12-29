@@ -45,8 +45,9 @@
   .caixa {
     box-sizing: border-box;
     max-width: var(--largura);
-    min-width: 760px;
-    padding: 22px 48px 24px;
+    min-width: calc(var(--tamanho) * 14); /* acompanha o tamanho da letra (54 px ≈ 760 px) */
+    /* respiro proporcional ao tamanho da letra: letra menor = caixa mais baixa */
+    padding: calc(var(--tamanho) * .4) calc(var(--tamanho) * .9) calc(var(--tamanho) * .44);
     text-align: center;
   }
   .texto {
@@ -117,7 +118,7 @@
     estilo: q.get('estilo') || 'faixa',         // faixa | degrade | limpo
     fonte: q.get('fonte') || 'Montserrat',
     tamanho: +(q.get('tamanho') || 54),         // px (em 1080p)
-    minimo: +(q.get('minimo') || 36),           // menor tamanho ao encolher
+    minimo: +(q.get('minimo') || 0),            // menor tamanho ao encolher (0 = 2/3 do tamanho)
     cor: q.get('cor') || 'ffffff',
     destaque: q.get('destaque') || 'f2b705',
     opacidade: q.has('opacidade') ? +q.get('opacidade') : 0.72,
@@ -125,6 +126,7 @@
     titulo: q.get('titulo') === '1',
     tipos: (q.get('tipos') || 'song,text').split(','),
     maiusculas: q.get('maiusculas') === '1',
+    minusculas: q.get('minusculas') === '1',    // linhas TODAS EM MAIÚSCULAS aparecem em minúsculas (como frase)
     capa: q.get('capa') === '1',                // mostrar o slide de capa (nome/artista) no rodapé
     debug: q.get('debug') === '1'
   };
@@ -158,7 +160,8 @@
   function ajustarTamanho() {
     var tam = cfg.tamanho;
     el.texto.style.fontSize = tam + 'px';
-    var limite = 1760 - 96; // largura máx. da caixa menos o padding lateral
+    var minimo = cfg.minimo || Math.round(cfg.tamanho * 2 / 3);
+    var limite = 1760 - 2 * Math.round(cfg.tamanho * .9); // largura máx. da caixa menos o padding lateral
     var spans = el.texto.querySelectorAll('.linha');
     spans.forEach(function (s) { s.style.whiteSpace = 'nowrap'; }); // mede sempre sem quebra
     function maiorLargura() {
@@ -166,7 +169,7 @@
       spans.forEach(function (s) { m = Math.max(m, s.scrollWidth); });
       return m;
     }
-    while (tam > cfg.minimo && maiorLargura() > limite) {
+    while (tam > minimo && maiorLargura() > limite) {
       tam -= 2;
       el.texto.style.fontSize = tam + 'px';
     }
@@ -190,6 +193,10 @@
   /** Mostra um slide (texto bruto com quebras de linha) ou esconde se vazio. */
   function mostrar(textoSlide, tituloMusica) {
     var linhas = LC.paraRodape(LC.linhas(textoSlide), cfg.linhas);
+    if (cfg.minusculas && !cfg.maiusculas) linhas = linhas.map(function (l) {
+      // Só mexe em linhas sem nenhuma minúscula (as que vieram em CAIXA ALTA do Holyrics).
+      return /\p{Lu}/u.test(l) && !/\p{Ll}/u.test(l) ? LC.minusculas(l) : l;
+    });
     var chave = linhas.join('\n') + '|' + (tituloMusica || '');
     if (chave === atual.chave) return;
     atual.chave = chave;
@@ -244,7 +251,8 @@
       'Vem, Senhor, renova o meu coração\nFaz de mim um vaso em Tuas mãos',
       'Quero andar contigo cada dia\nTua graça é a minha alegria\nTua luz ilumina o meu caminho\nNunca mais eu vou andar sozinho',
       '',
-      'Santo, santo é o Senhor\nDigno de toda honra e louvor'
+      'Santo, santo é o Senhor\nDigno de toda honra e louvor',
+      'GRANDE É O SENHOR DEUS\nE MUI DIGNO DE LOUVOR'
     ];
     var i = 0;
     (function prox() { mostrar(slides[i % slides.length], 'Música de exemplo'); i++; setTimeout(prox, 3500); })();
