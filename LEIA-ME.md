@@ -76,8 +76,9 @@ Para o servidor rodar em segundo plano sempre que o Windows ligar, sem precisar 
 2. No OBS, na cena da transmissão: **Fontes → + → Navegador**.
    - **URL:** cole a URL copiada.
    - **Largura:** `1920` · **Altura:** `1080`
-   - Marque **"Desligar fonte quando não estiver visível"** e **"Atualizar navegador quando a cena se tornar ativa"**.
-   - Deixe o campo **CSS personalizado** vazio.
+   - Marque **"Desligar fonte quando não estiver visível"**.
+   - Deixe desmarcados **"Arquivo local"**, **"Controlar áudio via OBS"** e **"Atualizar navegador quando a cena se tornar ativa"**.
+   - Deixe o campo **CSS personalizado** como está.
 3. Posicione a fonte cobrindo a tela inteira, com o atalho **Ctrl+F** ("ajustar à tela").
 4. **Remova a antiga captura da tela do Holyrics** dessa cena.
 
